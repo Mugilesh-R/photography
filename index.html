@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF8F3;
+    --warm-white: #FFFFFF;
+    --gold: #C9A84C;
+    --gold-light: #E8D5A3;
+    --gold-dark: #9A7A2E;
+    --charcoal: #1C1A17;
+    --mid: #6B6560;
+    --light-gray: #E8E5DF;
+    --shadow-gold: rgba(201, 168, 76, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    overflow-x: hidden;
+  }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 60px;
+    background: rgba(250,248,243,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    transition: all 0.3s ease;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 600; letter-spacing: 3px;
+    color: var(--charcoal); text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+
+  nav ul { list-style: none; display: flex; gap: 40px; }
+  nav ul li a {
+    text-decoration: none; color: var(--mid);
+    font-size: 13px; font-weight: 500; letter-spacing: 1.5px;
+    text-transform: uppercase; transition: color 0.3s;
+    position: relative;
+  }
+  nav ul li a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  nav ul li a:hover { color: var(--gold); }
+  nav ul li a:hover::after { width: 100%; }
+  nav ul li a.active { color: var(--gold); }
+  nav ul li a.active::after { width: 100%; }
+
+  /* ── PAGES ── */
+  .page { display: none; min-height: 100vh; padding-top: 80px; }
+  .page.active { display: block; }
+
+  /* ── HOME PAGE ── */
+  #home {
+    background: var(--cream);
+    position: relative; overflow: hidden;
+  }
+
+  .hero {
+    min-height: calc(100vh - 80px);
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: 0;
+    padding: 0 60px;
+    position: relative;
+  }
+
+  .hero-text { z-index: 2; }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); font-weight: 500; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: inline-block;
+    width: 40px; height: 1px; background: var(--gold);
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 6vw, 88px);
+    font-weight: 300; line-height: 1.05;
+    color: var(--charcoal); margin-bottom: 30px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+
+  .hero-desc {
+    font-size: 16px; color: var(--mid); line-height: 1.8;
+    max-width: 420px; margin-bottom: 50px;
+  }
+
+  .btn-group { display: flex; gap: 20px; align-items: center; }
+
+  .btn-primary {
+    padding: 16px 40px; background: var(--gold);
+    color: white; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 2px;
+    text-transform: uppercase; text-decoration: none;
+    transition: all 0.3s ease;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover { background: var(--gold-dark); transform: translateY(-2px); }
+
+  .btn-outline {
+    font-size: 13px; letter-spacing: 1px; color: var(--mid);
+    text-decoration: none; display: flex; align-items: center; gap: 8px;
+    transition: color 0.3s;
+  }
+  .btn-outline:hover { color: var(--gold); }
+  .btn-outline .arrow { font-size: 18px; transition: transform 0.3s; }
+  .btn-outline:hover .arrow { transform: translateX(4px); }
+
+  /* 3D Floating Scene */
+  .hero-3d {
+    display: flex; align-items: center; justify-content: center;
+    position: relative; height: 600px;
+  }
+
+  .scene-3d {
+    width: 420px; height: 420px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: float-scene 8s ease-in-out infinite;
+  }
+
+  @keyframes float-scene {
+    0%, 100% { transform: rotateX(10deg) rotateY(0deg) translateY(0); }
+    25% { transform: rotateX(8deg) rotateY(8deg) translateY(-15px); }
+    50% { transform: rotateX(12deg) rotateY(0deg) translateY(-8px); }
+    75% { transform: rotateX(8deg) rotateY(-8deg) translateY(-15px); }
+  }
+
+  .cube {
+    width: 180px; height: 180px;
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    transform-style: preserve-3d;
+    animation: spin-cube 20s linear infinite;
+  }
+
+  @keyframes spin-cube {
+    from { transform: translate(-50%, -50%) rotateY(0deg) rotateX(10deg); }
+    to { transform: translate(-50%, -50%) rotateY(360deg) rotateX(10deg); }
+  }
+
+  .cube-face {
+    position: absolute; width: 180px; height: 180px;
+    border: 1px solid rgba(201,168,76,0.4);
+    background: rgba(201,168,76,0.04);
+    backdrop-filter: blur(2px);
+  }
+  .cube-face.front  { transform: translateZ(90px); }
+  .cube-face.back   { transform: rotateY(180deg) translateZ(90px); }
+  .cube-face.left   { transform: rotateY(-90deg) translateZ(90px); }
+  .cube-face.right  { transform: rotateY(90deg) translateZ(90px); }
+  .cube-face.top    { transform: rotateX(90deg) translateZ(90px); }
+  .cube-face.bottom { transform: rotateX(-90deg) translateZ(90px); }
+
+  /* Orbiting rings */
+  .ring {
+    position: absolute; top: 50%; left: 50%;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.35);
+    transform-style: preserve-3d;
+  }
+
+  .ring-1 {
+    width: 280px; height: 280px;
+    margin: -140px 0 0 -140px;
+    animation: orbit-1 12s linear infinite;
+  }
+  .ring-2 {
+    width: 360px; height: 360px;
+    margin: -180px 0 0 -180px;
+    animation: orbit-2 18s linear infinite reverse;
+  }
+  .ring-3 {
+    width: 440px; height: 440px;
+    margin: -220px 0 0 -220px;
+    animation: orbit-3 25s linear infinite;
+  }
+
+  @keyframes orbit-1 {
+    from { transform: rotateX(75deg) rotateZ(0deg); }
+    to { transform: rotateX(75deg) rotateZ(360deg); }
+  }
+  @keyframes orbit-2 {
+    from { transform: rotateX(60deg) rotateZ(0deg); }
+    to { transform: rotateX(60deg) rotateZ(360deg); }
+  }
+  @keyframes orbit-3 {
+    from { transform: rotateX(45deg) rotateZ(0deg); }
+    to { transform: rotateX(45deg) rotateZ(360deg); }
+  }
+
+  /* Floating dots on rings */
+  .ring-dot {
+    position: absolute; width: 8px; height: 8px;
+    background: var(--gold); border-radius: 50%;
+    top: -4px; left: calc(50% - 4px);
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  /* Floating particles around scene */
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: var(--gold-light);
+    animation: particle-float 6s ease-in-out infinite;
+  }
+  .particle:nth-child(1) { width: 6px; height: 6px; top: 10%; left: 15%; animation-delay: 0s; }
+  .particle:nth-child(2) { width: 4px; height: 4px; top: 20%; right: 10%; animation-delay: 1s; }
+  .particle:nth-child(3) { width: 8px; height: 8px; bottom: 15%; left: 10%; animation-delay: 2s; }
+  .particle:nth-child(4) { width: 5px; height: 5px; bottom: 25%; right: 15%; animation-delay: 3s; }
+  .particle:nth-child(5) { width: 4px; height: 4px; top: 50%; right: 5%; animation-delay: 1.5s; }
+
+  @keyframes particle-float {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+    50% { transform: translateY(-20px) scale(1.2); opacity: 1; }
+  }
+
+  /* ── HOME: STATS ── */
+  .home-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0; border-top: 1px solid var(--light-gray);
+    background: white;
+  }
+  .stat-item {
+    padding: 50px 40px;
+    border-right: 1px solid var(--light-gray);
+    transition: background 0.3s;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:hover { background: var(--cream); }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px; font-weight: 600; color: var(--gold);
+    line-height: 1; margin-bottom: 8px;
+  }
+  .stat-label { font-size: 13px; color: var(--mid); letter-spacing: 1px; }
+
+  /* ── ABOUT PAGE ── */
+  #about { background: var(--warm-white); }
+
+  .about-hero {
+    padding: 80px 60px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 100px; align-items: center;
+  }
+
+  .section-tag {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); font-weight: 500; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-tag::before {
+    content: ''; display: inline-block;
+    width: 30px; height: 1px; background: var(--gold);
+  }
+
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 60px);
+    font-weight: 300; line-height: 1.1;
+    color: var(--charcoal); margin-bottom: 25px;
+  }
+  h2 em { font-style: italic; color: var(--gold); }
+
+  .body-text { font-size: 15px; color: var(--mid); line-height: 1.9; margin-bottom: 20px; }
+
+  /* 3D Pyramid for About */
+  .about-3d {
+    display: flex; align-items: center; justify-content: center;
+    height: 500px;
+    perspective: 1000px;
+  }
+
+  .pyramid-wrap {
+    transform-style: preserve-3d;
+    animation: pyramid-spin 15s linear infinite;
+    position: relative; width: 200px; height: 200px;
+  }
+
+  @keyframes pyramid-spin {
+    from { transform: rotateY(0deg) rotateX(20deg); }
+    to { transform: rotateY(360deg) rotateX(20deg); }
+  }
+
+  .pyramid-face {
+    position: absolute;
+    width: 0; height: 0;
+    transform-origin: center bottom;
+  }
+
+  .pyramid-svg {
+    width: 300px; filter: drop-shadow(0 20px 40px rgba(201,168,76,0.3));
+  }
+
+  /* About values */
+  .about-values {
+    padding: 80px 60px;
+    background: var(--cream);
+  }
+  .values-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 30px; margin-top: 50px;
+  }
+  .value-card {
+    padding: 40px 35px;
+    background: white;
+    border: 1px solid var(--light-gray);
+    position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .value-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.08);
+  }
+  .value-card::before {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transform: scaleX(0); transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .value-card:hover::before { transform: scaleX(1); }
+
+  .value-icon {
+    width: 50px; height: 50px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--cream); border-radius: 12px;
+    font-size: 22px;
+  }
+  .value-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 600; margin-bottom: 12px;
+  }
+  .value-card p { font-size: 14px; color: var(--mid); line-height: 1.7; }
+
+  /* ── SERVICES PAGE ── */
+  #services { background: var(--cream); }
+
+  .services-header {
+    padding: 80px 60px 50px;
+    text-align: center;
+  }
+
+  .services-grid {
+    padding: 0 60px 80px;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+  }
+
+  .service-card {
+    background: white; padding: 50px 40px;
+    border: 1px solid var(--light-gray);
+    position: relative; overflow: hidden;
+    transition: all 0.4s ease; cursor: pointer;
+  }
+  .service-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 40px 80px rgba(201,168,76,0.12);
+    border-color: var(--gold-light);
+  }
+
+  .service-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px; font-weight: 700; color: var(--light-gray);
+    position: absolute; top: 20px; right: 30px;
+    line-height: 1; transition: color 0.3s;
+    pointer-events: none;
+  }
+  .service-card:hover .service-num { color: var(--gold-light); }
+
+  .service-icon { font-size: 32px; margin-bottom: 25px; }
+  .service-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 600; margin-bottom: 15px;
+  }
+  .service-card p { font-size: 14px; color: var(--mid); line-height: 1.8; }
+
+  .service-tags {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px;
+  }
+  .tag {
+    font-size: 11px; letter-spacing: 1px; padding: 5px 12px;
+    background: var(--cream); border: 1px solid var(--light-gray);
+    color: var(--mid); text-transform: uppercase;
+  }
+
+  /* 3D Service Visual */
+  .services-3d-banner {
+    margin: 0 60px 50px;
+    height: 200px; background: var(--charcoal);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    border-radius: 2px;
+  }
+  .services-3d-banner::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), transparent, rgba(201,168,76,0.05));
+  }
+
+  .floating-shapes {
+    position: absolute; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    gap: 60px;
+    perspective: 800px;
+  }
+
+  .shape-3d {
+    transform-style: preserve-3d;
+    animation: shape-bob 4s ease-in-out infinite;
+  }
+  .shape-3d:nth-child(2) { animation-delay: 0.8s; }
+  .shape-3d:nth-child(3) { animation-delay: 1.6s; }
+  .shape-3d:nth-child(4) { animation-delay: 2.4s; }
+  .shape-3d:nth-child(5) { animation-delay: 3.2s; }
+
+  @keyframes shape-bob {
+    0%, 100% { transform: rotateY(0deg) rotateX(0deg) translateY(0); }
+    50% { transform: rotateY(180deg) rotateX(15deg) translateY(-12px); }
+  }
+
+  .shape-box {
+    width: 60px; height: 60px;
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.5);
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(201,168,76,0.05),
+                0 0 20px rgba(201,168,76,0.1);
+  }
+  .shape-box::before {
+    content: ''; position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(201,168,76,0.3);
+  }
+
+  .banner-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px; color: white; font-weight: 300;
+    position: relative; z-index: 2; text-align: center;
+    letter-spacing: 2px;
+  }
+  .banner-title span { color: var(--gold); font-style: italic; }
+
+  /* ── GALLERY PAGE ── */
+  #gallery { background: var(--warm-white); }
+
+  .gallery-header { padding: 80px 60px 40px; }
+
+  .gallery-filter {
+    display: flex; gap: 5px; margin-top: 30px;
+  }
+  .filter-btn {
+    padding: 10px 24px;
+    background: transparent; border: 1px solid var(--light-gray);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--mid); cursor: pointer; transition: all 0.3s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--gold); border-color: var(--gold); color: white;
+  }
+
+  .gallery-masonry {
+    padding: 0 60px 80px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    gap: 20px;
+  }
+
+  .gallery-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    background: var(--light-gray);
+    transition: transform 0.4s;
+  }
+  .gallery-item:hover { transform: scale(1.02); }
+  .gallery-item:nth-child(1) { grid-row: span 2; }
+  .gallery-item:nth-child(4) { grid-column: span 2; }
+
+  .gallery-visual {
+    width: 100%; padding-bottom: 75%;
+    position: relative; overflow: hidden;
+    perspective: 600px;
+  }
+  .gallery-item:nth-child(1) .gallery-visual { padding-bottom: 150%; }
+  .gallery-item:nth-child(4) .gallery-visual { padding-bottom: 45%; }
+
+  .gallery-3d-obj {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.6s ease;
+  }
+
+  /* Unique 3D objects for each gallery item */
+  .geo-1 {
+    width: 100px; height: 100px;
+    background: linear-gradient(135deg, #f0e8d0 0%, #e8d5a3 50%, #c9a84c 100%);
+    transform: rotate(45deg);
+    animation: geo-spin-1 10s linear infinite;
+    box-shadow: 20px 20px 40px rgba(201,168,76,0.3);
+  }
+  @keyframes geo-spin-1 {
+    from { transform: rotate(45deg); }
+    to { transform: rotate(405deg); }
+  }
+
+  .geo-2 {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ddd 0%, #bbb 50%, #999 100%);
+    box-shadow: -10px 10px 30px rgba(0,0,0,0.2), inset -5px -5px 10px rgba(0,0,0,0.15), inset 5px 5px 10px rgba(255,255,255,0.4);
+    animation: sphere-pulse 4s ease-in-out infinite;
+  }
+  @keyframes sphere-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  .geo-3 {
+    width: 0; height: 0;
+    border-left: 50px solid transparent;
+    border-right: 50px solid transparent;
+    border-bottom: 90px solid #c9a84c;
+    filter: drop-shadow(0 20px 20px rgba(201,168,76,0.4));
+    animation: tri-float 6s ease-in-out infinite;
+  }
+  @keyframes tri-float {
+    0%, 100% { transform: translateY(0) rotateZ(0deg); }
+    50% { transform: translateY(-15px) rotateZ(5deg); }
+  }
+
+  .geo-4 {
+    width: 120px; height: 40px;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), rgba(201,168,76,0.6), rgba(201,168,76,0.3), transparent);
+    animation: beam 3s ease-in-out infinite;
+    position: relative;
+  }
+  .geo-4::before {
+    content: ''; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 12px; height: 12px;
+    background: var(--gold); border-radius: 50%;
+    box-shadow: 0 0 20px var(--gold), 0 0 40px var(--gold);
+  }
+  @keyframes beam {
+    0%, 100% { opacity: 0.5; transform: scaleX(1); }
+    50% { opacity: 1; transform: scaleX(1.3); }
+  }
+
+  .geo-5 {
+    position: relative; width: 90px; height: 90px;
+    animation: hex-spin 8s linear infinite;
+  }
+  .geo-5::before, .geo-5::after {
+    content: ''; position: absolute; inset: 0;
+    border: 2px solid rgba(201,168,76,0.7);
+    border-radius: 12px;
+  }
+  .geo-5::after { transform: rotate(45deg); border-radius: 0; }
+  @keyframes hex-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .geo-6 {
+    width: 70px; height: 70px;
+    background: conic-gradient(from 0deg, #c9a84c, #f0e8d0, #c9a84c, #9a7a2e, #c9a84c);
+    border-radius: 50%;
+    animation: conic-spin 5s linear infinite;
+  }
+  @keyframes conic-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(28,26,23,0.8) 0%, transparent 50%);
+    opacity: 0; transition: opacity 0.3s;
+    display: flex; align-items: flex-end; padding: 25px;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-overlay-content h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; color: white; font-weight: 400;
+  }
+  .gallery-overlay-content p { font-size: 12px; color: var(--gold-light); margin-top: 4px; }
+
+  /* ── CONTACT PAGE ── */
+  #contact { background: var(--cream); }
+
+  .contact-wrap {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 80px);
+  }
+
+  .contact-left {
+    padding: 80px 60px;
+    background: var(--charcoal);
+    color: white; position: relative; overflow: hidden;
+  }
+
+  /* 3D Contact decoration */
+  .contact-3d {
+    position: absolute; bottom: 60px; right: 40px;
+    width: 250px; height: 250px;
+    perspective: 500px;
+  }
+  .dna-strand {
+    width: 100%; height: 100%;
+    position: relative;
+    animation: dna-float 6s ease-in-out infinite;
+  }
+  @keyframes dna-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  .dna-node {
+    position: absolute; border-radius: 50%;
+    background: rgba(201,168,76,0.7);
+    box-shadow: 0 0 15px rgba(201,168,76,0.4);
+  }
+
+  .contact-left .section-tag { color: var(--gold-light); }
+  .contact-left .section-tag::before { background: var(--gold-light); }
+  .contact-left h2 { color: white; margin-bottom: 20px; }
+  .contact-left .body-text { color: rgba(255,255,255,0.6); }
+
+  .contact-info { margin-top: 50px; }
+  .contact-info-item {
+    display: flex; gap: 20px; align-items: flex-start;
+    margin-bottom: 30px;
+  }
+  .contact-info-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    border: 1px solid rgba(201,168,76,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .contact-info-text span {
+    display: block; font-size: 11px; color: rgba(255,255,255,0.4);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px;
+  }
+  .contact-info-text p { color: rgba(255,255,255,0.85); font-size: 15px; }
+
+  .contact-right { padding: 80px 60px; }
+
+  .contact-form { max-width: 480px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { margin-bottom: 25px; }
+  .form-group label {
+    display: block; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--mid);
+    margin-bottom: 10px; font-weight: 500;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%; padding: 14px 18px;
+    background: white; border: 1px solid var(--light-gray);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--charcoal); outline: none;
+    transition: border-color 0.3s;
+   
+  }
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+  }
+  .form-group textarea { height: 130px; resize: none; }
+
+  .submit-btn {
+    width: 100%; padding: 18px; background: var(--gold);
+    color: white; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 3px;
+    text-transform: uppercase; transition: background 0.3s;
+  }
+  .submit-btn:hover { background: var(--gold-dark); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--charcoal); color: white;
+    padding: 60px 60px 30px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 50px;
+  }
+  .footer-brand .logo { color: white; display: block; margin-bottom: 20px; }
+  .footer-brand p { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.8; }
+
+  .footer-col h4 {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul li a {
+    font-size: 14px; color: rgba(255,255,255,0.5);
+    text-decoration: none; transition: color 0.3s;
+  }
+  .footer-col ul li a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 25px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-bottom p { font-size: 13px; color: rgba(255,255,255,0.3); }
+
+  /* ── PAGE TRANSITIONS ── */
+  .page { animation: page-in 0.5s ease; }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* Responsive tweaks */
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    nav ul { gap: 20px; }
+    .hero, .about-hero, .contact-wrap { grid-template-columns: 1fr; }
+    .hero { padding: 40px 24px; }
+    .hero-3d { height: 300px; }
+    .home-stats { grid-template-columns: repeat(2,1fr); }
+    .services-grid, .values-grid { grid-template-columns: 1fr; padding: 0 24px 60px; }
+    .gallery-masonry { grid-template-columns: 1fr 1fr; padding: 0 24px 60px; }
+    .gallery-item:nth-child(1) { grid-row: span 1; }
+    .gallery-item:nth-child(4) { grid-column: span 1; }
+    .footer-top { grid-template-columns: 1fr; }
+    .about-hero, .gallery-header, .services-header, .contact-right, .contact-left { padding: 50px 24px; }
+    .services-3d-banner { margin: 0 24px 30px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <a href="#" class="logo" onclick="showPage('home'); return false;">LUMI<span>NA</span></a>
+  <ul>
+    <li><a href="#" class="active" data-page="home" onclick="showPage('home'); return false;">Home</a></li>
+    <li><a href="#" data-page="about" onclick="showPage('about'); return false;">About</a></li>
+    <li><a href="#" data-page="services" onclick="showPage('services'); return false;">Services</a></li>
+    <li><a href="#" data-page="gallery" onclick="showPage('gallery'); return false;">Gallery</a></li>
+    <li><a href="#" data-page="contact" onclick="showPage('contact'); return false;">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div id="home" class="page active">
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Creative Design Studio</div>
+      <h1>Where ideas<br>become <em>reality</em></h1>
+      <p class="hero-desc">We craft exceptional digital experiences that push boundaries and leave lasting impressions. Precision, creativity, and innovation — all in one studio.</p>
+      <div class="btn-group">
+        <a href="#" class="btn-primary" onclick="showPage('services'); return false;">Explore Work</a>
+        <a href="#" class="btn-outline" onclick="showPage('about'); return false;">Our Story <span class="arrow">→</span></a>
+      </div>
+    </div>
+
+    <div class="hero-3d">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="scene-3d">
+        <div class="ring ring-1"><div class="ring-dot"></div></div>
+        <div class="ring ring-2"><div class="ring-dot"></div></div>
+        <div class="ring ring-3"><div class="ring-dot"></div></div>
+        <div class="cube">
+          <div class="cube-face front"></div>
+          <div class="cube-face back"></div>
+          <div class="cube-face left"></div>
+          <div class="cube-face right"></div>
+          <div class="cube-face top"></div>
+          <div class="cube-face bottom"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-stats">
+    <div class="stat-item reveal"><div class="stat-num">12+</div><div class="stat-label">Years of Experience</div></div>
+    <div class="stat-item reveal reveal-delay-1"><div class="stat-num">340</div><div class="stat-label">Projects Delivered</div></div>
+    <div class="stat-item reveal reveal-delay-2"><div class="stat-num">98%</div><div class="stat-label">Client Satisfaction</div></div>
+    <div class="stat-item reveal reveal-delay-3"><div class="stat-num">42</div><div class="stat-label">Design Awards</div></div>
+  </div>
+</div>
+
+<!-- ══════════════ ABOUT PAGE ══════════════ -->
+<div id="about" class="page">
+  <section class="about-hero">
+    <div>
+      <div class="section-tag">Who We Are</div>
+      <h2>Crafting beauty<br>with <em>purpose</em></h2>
+      <p class="body-text">Lumina Studio was founded in 2012 with a singular vision: to merge artistic sensibility with technical excellence. We believe every project is an opportunity to create something timeless.</p>
+      <p class="body-text">Our multidisciplinary team of designers, developers, and strategists work in close collaboration to produce work that not only looks extraordinary — but performs at the highest level.</p>
+      <a href="#" class="btn-primary" style="display:inline-block; margin-top:20px;" onclick="showPage('contact'); return false;">Work With Us</a>
+    </div>
+
+    <div class="about-3d">
+      <div style="perspective: 1000px; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+        <!-- 3D Stacked rings / torus-like sculpture -->
+        <div style="position:relative; width:300px; height:300px; transform-style:preserve-3d; animation: about3d 12s linear infinite;">
+          <svg class="pyramid-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="rg1" cx="40%" cy="35%">
+                <stop offset="0%" stop-color="#f0e8d0"/>
+                <stop offset="60%" stop-color="#c9a84c"/>
+                <stop offset="100%" stop-color="#6b5020"/>
+              </radialGradient>
+              <radialGradient id="rg2" cx="50%" cy="30%">
+                <stop offset="0%" stop-color="#e8d5a3"/>
+                <stop offset="100%" stop-color="#9a7a2e"/>
+              </radialGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <!-- Outer sphere-like rings -->
+            <ellipse cx="150" cy="220" rx="120" ry="20" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+            <!-- Main geometric form -->
+            <polygon points="150,30 270,240 30,240" fill="url(#rg1)" opacity="0.95"/>
+            <polygon points="150,30 270,240 150,200" fill="url(#rg2)" opacity="0.7"/>
+            <polygon points="150,30 30,240 150,200" fill="rgba(201,168,76,0.3)" opacity="0.6"/>
+            <!-- Edge highlights -->
+            <line x1="150" y1="30" x2="270" y2="240" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+            <line x1="150" y1="30" x2="30" y2="240" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <!-- Inner wireframe detail -->
+            <polygon points="150,80 230,210 70,210" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <polygon points="150,120 210,200 90,200" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <!-- Apex glow -->
+            <circle cx="150" cy="30" r="6" fill="white" opacity="0.8" filter="url(#glow)"/>
+            <!-- Base decorative line -->
+            <line x1="30" y1="240" x2="270" y2="240" stroke="rgba(201,168,76,0.5)" stroke-width="1.5"/>
+            <!-- Floating particles -->
+            <circle cx="80" cy="120" r="3" fill="rgba(201,168,76,0.6)">
+              <animate attributeName="cy" from="120" to="100" dur="3s" repeatCount="indefinite" values="120;100;120"/>
+              <animate attributeName="opacity" from="0.6" to="1" dur="3s" repeatCount="indefinite" values="0.6;1;0.6"/>
+            </circle>
+            <circle cx="230" cy="150" r="2" fill="rgba(201,168,76,0.8)">
+              <animate attributeName="cy" from="150" to="130" dur="4s" repeatCount="indefinite" values="150;130;150"/>
+            </circle>
+            <circle cx="150" cy="260" r="4" fill="rgba(201,168,76,0.4)">
+              <animate attributeName="cy" from="260" to="250" dur="2s" repeatCount="indefinite" values="260;250;260"/>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    @keyframes about3d {
+      0%, 100% { transform: rotateY(0deg) rotateX(5deg); }
+      50% { transform: rotateY(8deg) rotateX(8deg) translateY(-10px); }
+    }
+  </style>
+
+  <section class="about-values">
+    <div style="text-align:center; max-width:560px; margin:0 auto 10px;">
+      <div class="section-tag" style="justify-content:center;">Our Principles</div>
+      <h2>Built on <em>values</em><br>that matter</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card reveal">
+        <div class="value-icon">✦</div>
+        <h3>Precision</h3>
+        <p>Every pixel, every word, every interaction is considered with deliberate care. We never settle for "good enough" when extraordinary is within reach.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-1">
+        <div class="value-icon">◈</div>
+        <h3>Innovation</h3>
+        <p>We push creative boundaries while maintaining functional integrity. Our solutions are future-forward, built to evolve alongside your needs.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-2">
+        <div class="value-icon">◉</div>
+        <h3>Partnership</h3>
+        <p>Your success is our success. We invest deeply in understanding your vision and become true collaborators in bringing it to life.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ SERVICES PAGE ══════════════ -->
+<div id="services" class="page">
+  <section class="services-header">
+    <div class="section-tag" style="justify-content:center;">What We Do</div>
+    <h2>Services built for<br><em>exceptional</em> outcomes</h2>
+  </section>
+
+  <div class="services-3d-banner">
+    <div class="floating-shapes">
+      <div class="shape-3d"><div class="shape-box"></div></div>
+      <div class="shape-3d"><div class="shape-box" style="border-radius:50%; width:50px; height:50px;"></div></div>
+      <div class="shape-3d"><div class="shape-box" style="transform:rotate(45deg);"></div></div>
+      <div class="shape-3d"><div class="shape-box" style="width:40px; height:80px;"></div></div>
+      <div class="shape-3d"><div class="shape-box" style="clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border:none; background:rgba(201,168,76,0.3); width:50px; height:50px;"></div></div>
+    </div>
+    <div class="banner-title">Crafted with <span>intention</span></div>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">◈</div>
+      <h3>Brand Identity</h3>
+      <p>From logo to language — we build brand systems that communicate your values with clarity and distinction across every touchpoint.</p>
+      <div class="service-tags">
+        <span class="tag">Strategy</span>
+        <span class="tag">Visual Identity</span>
+        <span class="tag">Guidelines</span>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <div class="service-icon">⬡</div>
+      <h3>Web Design</h3>
+      <p>Beautiful, responsive digital experiences that balance aesthetic ambition with exceptional usability and performance metrics.</p>
+      <div class="service-tags">
+        <span class="tag">UI/UX</span>
+        <span class="tag">Prototyping</span>
+        <span class="tag">Dev</span>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <div class="service-icon">✦</div>
+      <h3>Motion & 3D</h3>
+      <p>Dynamic animations and three-dimensional visuals that bring depth, life, and cinematic quality to your digital presence.</p>
+      <div class="service-tags">
+        <span class="tag">Animation</span>
+        <span class="tag">3D Modeling</span>
+        <span class="tag">VFX</span>
+      </div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">04</div>
+      <div class="service-icon">◉</div>
+      <h3>Photography</h3>
+      <p>Compelling imagery that tells your story — from product photography to editorial shoots and everything in between.</p>
+      <div class="service-tags">
+        <span class="tag">Editorial</span>
+        <span class="tag">Product</span>
+        <span class="tag">Portrait</span>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">05</div>
+      <div class="service-icon">⬟</div>
+      <h3>Print & Packaging</h3>
+      <p>Tactile design that creates memorable unboxing experiences and printed materials that demand to be held.</p>
+      <div class="service-tags">
+        <span class="tag">Packaging</span>
+        <span class="tag">Print</span>
+        <span class="tag">Editorial</span>
+      </div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">06</div>
+      <div class="service-icon">⬢</div>
+      <h3>Strategy & Consulting</h3>
+      <p>Brand and creative strategy that aligns your visual language with business goals for measurable, meaningful impact.</p>
+      <div class="service-tags">
+        <span class="tag">Research</span>
+        <span class="tag">Positioning</span>
+        <span class="tag">Roadmap</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ GALLERY PAGE ══════════════ -->
+<div id="gallery" class="page">
+  <section class="gallery-header">
+    <div class="section-tag">Selected Work</div>
+    <h2>A curated <em>collection</em><br>of our finest work</h2>
+    <div class="gallery-filter">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Branding</button>
+      <button class="filter-btn">Web</button>
+      <button class="filter-btn">Motion</button>
+      <button class="filter-btn">Print</button>
+    </div>
+  </section>
+
+  <div class="gallery-masonry">
+    <div class="gallery-item reveal">
+      <div class="gallery-visual" style="background: linear-gradient(135deg, #f5f0e8 0%, #ece0c8 100%);">
+        <div class="gallery-3d-obj"><div class="geo-1"></div></div>
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-content">
+            <h4>Aurelius Branding</h4>
+            <p>Brand Identity · 2024</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item reveal reveal-delay-1">
+      <div class="gallery-visual" style="background: linear-gradient(135deg, #eef0f5 0%, #d8dce8 100%);">
+        <div class="gallery-3d-obj"><div class="geo-2"></div></div>
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-content">
+            <h4>Sphere Digital</h4>
+            <p>Web Design · 2024</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item reveal reveal-delay-2">
+      <div class="gallery-visual" style="background: linear-gradient(135deg, #f8f4ee 0%, #ecdfc8 100%);">
+        <div class="gallery-3d-obj"><div class="geo-3"></div></div>
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-content">
+            <h4>Apex Campaign</h4>
+            <p>Motion · 2023</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item reveal">
+      <div class="gallery-visual" style="background: linear-gradient(135deg, #1c1a17 0%, #2e2a22 100%);">
+        <div class="gallery-3d-obj"><div class="geo-4"></div></div>
+        <div class="gallery-overlay" style="background: linear-gradient(to top, rgba(201,168,76,0.6), transparent);">
+          <div class="gallery-overlay-content">
+            <h4>Lumina Light Series</h4>
+            <p>Photography · Print · 2023</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item reveal reveal-delay-1">
+      <div class="gallery-visual" style="background: linear-gradient(135deg, #f0ece5 0%, #e4ddd3 100%);">
+        <div class="gallery-3d-obj"><div class="geo-5"></div></div>
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-content">
+            <h4>Geo Packaging</h4>
+            <p>Print · Packaging · 2023</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item reveal reveal-delay-2">
+      <div class="gallery-visual" style="background: linear-gradient(135deg, #fdf8f0 0%, #f0e4c8 100%);">
+        <div class="gallery-3d-obj"><div class="geo-6"></div></div>
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-content">
+            <h4>Solaris Identity</h4>
+            <p>Brand Identity · 2023</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ CONTACT PAGE ══════════════ -->
+<div id="contact" class="page">
+  <div class="contact-wrap">
+    <div class="contact-left">
+      <div class="section-tag">Get In Touch</div>
+      <h2>Let's create<br>something <em>extraordinary</em></h2>
+      <p class="body-text">We'd love to hear about your project. Tell us your vision and we'll craft a tailored approach to bring it to life.</p>
+
+      <div class="contact-info">
+        <div class="contact-info-item">
+          <div class="contact-info-icon">📍</div>
+          <div class="contact-info-text">
+            <span>Location</span>
+            <p>42 Meridian Place, New York NY 10001</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">✉</div>
+          <div class="contact-info-text">
+            <span>Email</span>
+            <p>hello@luminastudio.co</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">☎</div>
+          <div class="contact-info-text">
+            <span>Phone</span>
+            <p>+1 (212) 555 0147</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated 3D sphere cluster -->
+      <div class="contact-3d">
+        <svg width="250" height="250" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg" style="opacity:0.6">
+          <defs>
+            <radialGradient id="sg1" cx="35%" cy="35%">
+              <stop offset="0%" stop-color="rgba(201,168,76,0.8)"/>
+              <stop offset="100%" stop-color="rgba(201,168,76,0.1)"/>
+            </radialGradient>
+          </defs>
+          <!-- Orbital lines -->
+          <ellipse cx="125" cy="125" rx="100" ry="30" fill="none" stroke="rgba(201,168,76,0.2)" stroke-width="1">
+            <animateTransform attributeName="transform" type="rotate" from="0 125 125" to="360 125 125" dur="8s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="125" cy="125" rx="80" ry="25" fill="none" stroke="rgba(201,168,76,0.15)" stroke-width="1" transform="rotate(45 125 125)">
+            <animateTransform attributeName="transform" type="rotate" from="45 125 125" to="405 125 125" dur="12s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="125" cy="125" rx="60" ry="20" fill="none" stroke="rgba(201,168,76,0.1)" stroke-width="1" transform="rotate(90 125 125)">
+            <animateTransform attributeName="transform" type="rotate" from="90 125 125" to="450 125 125" dur="6s" repeatCount="indefinite"/>
+          </ellipse>
+          <!-- Center sphere -->
+          <circle cx="125" cy="125" r="40" fill="url(#sg1)" opacity="0.9"/>
+          <circle cx="115" cy="112" r="12" fill="rgba(255,255,255,0.15)"/>
+          <!-- Orbiting dots -->
+          <circle r="6" fill="rgba(201,168,76,0.9)">
+            <animateMotion dur="8s" repeatCount="indefinite" path="M125,125 m-100,0 a100,30 0 1,0 200,0 a100,30 0 1,0 -200,0"/>
+          </circle>
+          <circle r="4" fill="rgba(201,168,76,0.7)">
+            <animateMotion dur="12s" repeatCount="indefinite" path="M125,125 m-80,0 a80,25 0 1,1 160,0 a80,25 0 1,1 -160,0" begin="2s"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+
+    <div class="contact-right">
+      <div class="section-tag">Send A Message</div>
+      <h2 style="font-size:36px; margin-bottom:40px;">Start your<br><em>project</em> today</h2>
+
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" placeholder="John">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" placeholder="Doe">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+          <label>Service Interested In</label>
+          <select>
+            <option>Brand Identity</option>
+            <option>Web Design</option>
+            <option>Motion & 3D</option>
+            <option>Photography</option>
+            <option>Print & Packaging</option>
+            <option>Strategy & Consulting</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Your Message</label>
+          <textarea placeholder="Tell us about your project..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="this.textContent='Message Sent ✓'; this.style.background='#4CAF50'; setTimeout(()=>{this.textContent='Send Message'; this.style.background='';},3000)">
+          Send Message
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo" onclick="showPage('home'); return false;">LUMI<span style="color:var(--gold)">NA</span></a>
+      <p>Creating extraordinary visual experiences for brands that dare to be different. Based in New York, working worldwide.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Pages</h4>
+      <ul>
+        <li><a href="#" onclick="showPage('home'); return false;">Home</a></li>
+        <li><a href="#" onclick="showPage('about'); return false;">About</a></li>
+        <li><a href="#" onclick="showPage('services'); return false;">Services</a></li>
+        <li><a href="#" onclick="showPage('gallery'); return false;">Gallery</a></li>
+        <li><a href="#" onclick="showPage('contact'); return false;">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">Brand Identity</a></li>
+        <li><a href="#">Web Design</a></li>
+        <li><a href="#">Motion & 3D</a></li>
+        <li><a href="#">Photography</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Follow</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Behance</a></li>
+        <li><a href="#">Dribbble</a></li>
+        <li><a href="#">LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Lumina Studio. All rights reserved.</p>
+    <p style="color:rgba(255,255,255,0.2)">Privacy · Terms</p>
+  </div>
+</footer>
+
+<script>
+  function showPage(pageId) {
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // Show target
+    document.getElementById(pageId).classList.add('active');
+    // Update nav
+    document.querySelectorAll('nav ul li a').forEach(a => {
+      a.classList.remove('active');
+      if(a.dataset.page === pageId) a.classList.add('active');
+    });
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Trigger reveal animations
+    setTimeout(initReveal, 100);
+  }
+
+  // Gallery filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Scroll reveal
+  function initReveal() {
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  }
+  initReveal();
+
+  // Parallax on hero
+  document.addEventListener('mousemove', (e) => {
+    const scene = document.querySelector('.scene-3d');
+    if(!scene) return;
+    const x = (e.clientX / window.innerWidth - 0.5) * 15;
+    const y = (e.clientY / window.innerHeight - 0.5) * 15;
+    scene.style.transform = `rotateX(${10 + y}deg) rotateY(${x}deg)`;
+  });
+
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if(window.scrollY > 50) {
+      nav.style.padding = '14px 60px';
+    } else {
+      nav.style.padding = '22px 60px';
+    }
+  });
+</script>
+</body>
+</html>
